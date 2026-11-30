@@ -31,7 +31,7 @@ Every name on every diagram comes from this table. Add a system here **before** 
 
 | ID | Name (exact) | Class | Owner | Technology | Status | Also called |
 |---|---|---|---|---|---|---|
-| S-01 | | internal / managed / external / person | | | live / planned / retiring | |
+| S-01 | | internal / managed / external / person | | | done / todo / retiring | |
 
 `Class` maps to the colour key in `house-style.md`. `Also called` lists names people use in meetings, so Claude can map them to the exact name.
 
@@ -39,7 +39,7 @@ Every name on every diagram comes from this table. Add a system here **before** 
 
 | ID | From | To | Purpose | Mechanism | Sync / async | Status | Replaces |
 |---|---|---|---|---|---|---|---|
-| I-01 | | | | REST / webhook / events / file over SFTP | | live / planned <when> / retiring | |
+| I-01 | | | | REST / webhook / events / file over SFTP | | done / todo <when> / retiring | |
 
 ## Note codes
 

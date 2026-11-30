@@ -15,7 +15,7 @@
   --accent: #1F6FA8;
   --accent-ink: #FFFFFF;
   --sel: #FFF4CC;
-  --planned: #C2410C;
+  --todo: #C2410C;
   --ok: #3C8D6B;
   --err: #B42318;
   --err-bg: #FEF3F2;
@@ -31,14 +31,14 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #0F1820; --surface: #16222C; --fg: #E4EBF0; --muted: #9AABB8; --line: #2A3B48;
-    --accent: #5AA6DC; --accent-ink: #0F1820; --sel: #3A3416; --planned: #F08A5D; --ok: #6CC3A0;
+    --accent: #5AA6DC; --accent-ink: #0F1820; --sel: #3A3416; --todo: #F08A5D; --ok: #6CC3A0;
     --err: #FDA29B; --err-bg: #3A1A17; --board: #FFFFFF; --board-line: #2A3B48; color-scheme: dark;
     --tbc: #5A4C12; --tbc-ink: #FFE89A; --tbc-line: #E2A04A;
   }
 }
 :root[data-theme="dark"] {
   --bg: #0F1820; --surface: #16222C; --fg: #E4EBF0; --muted: #9AABB8; --line: #2A3B48;
-  --accent: #5AA6DC; --accent-ink: #0F1820; --sel: #3A3416; --planned: #F08A5D; --ok: #6CC3A0;
+  --accent: #5AA6DC; --accent-ink: #0F1820; --sel: #3A3416; --todo: #F08A5D; --ok: #6CC3A0;
   --err: #FDA29B; --err-bg: #3A1A17; --board: #FFFFFF; --board-line: #2A3B48; color-scheme: dark;
   --tbc: #5A4C12; --tbc-ink: #FFE89A; --tbc-line: #E2A04A;
 }
@@ -219,8 +219,7 @@ td a { color: var(--accent); }
 td code, .foot code { font-family: var(--mono); font-size: .85em; }
 .chip { display: inline-block; font-family: var(--mono); font-size: .7rem; letter-spacing: .04em; padding: 2px 7px; border-radius: 999px; white-space: nowrap; border: 1px solid var(--muted); color: var(--muted); }
 .chip.g-done { color: var(--accent); border-color: var(--accent); }
-.chip.g-planned { color: var(--planned); border-color: var(--planned); border-style: dashed; }
-.chip.g-open { color: var(--planned); border-color: var(--planned); border-style: dotted; }
+.chip.g-todo { color: var(--todo); border-color: var(--todo); border-style: dashed; }
 .chip.struck { text-decoration: line-through; }
 .foot { font-size: .8rem; color: var(--muted); margin: 0; }
 [hidden] { display: none !important; }
@@ -653,7 +652,7 @@ td code, .foot code { font-family: var(--mono); font-size: .85em; }
       const cls = g.classList;
       nodes[m[1]] = addItem({
         kind: 'node', id: m[1], els: [g], attr: mk ? [g] : [],
-        status: (mk && mk.status) || (cls.contains('planned') ? 'PLANNED' : cls.contains('retiring') ? 'RETIRING' : null),
+        status: (mk && mk.status) || (cls.contains('todo') || cls.contains('planned') ? 'TODO' : cls.contains('retiring') ? 'RETIRING' : null),
         tbc: Boolean(mk && mk.tbc) || cls.contains('tbc'),
       });
     });
@@ -1060,15 +1059,15 @@ td code, .foot code { font-family: var(--mono); font-size: .85em; }
   });
 
   // ---------- The "Show" filter: one status group, for every diagram type ----------
-  // An item to confirm (TBC) is not decided yet, so Open shows it too, whatever its status.
-  const ORDER = ['done', 'planned', 'open'];
+  // An item to confirm (TBC) is not decided yet, so To do shows it too, whatever its status.
+  const ORDER = ['done', 'todo'];
   const groupOf = (it) => (it.status ? STATUS_GROUPS[it.status] : null);
   function buildFilters() {
     const present = new Set();
     items.forEach((it) => {
       if (it.kind === 'actor') return;
       if (it.status) present.add(groupOf(it));
-      if (it.tbc) present.add('open');
+      if (it.tbc) present.add('todo');
     });
     if (filter !== 'all' && !present.has(filter)) filter = 'all';
     $('filters').hidden = !present.size;
@@ -1083,7 +1082,7 @@ td code, .foot code { font-family: var(--mono); font-size: .85em; }
   });
   function matches(it) {
     if (filter === 'all') return true;
-    return groupOf(it) === filter || (filter === 'open' && it.tbc);
+    return groupOf(it) === filter || (filter === 'todo' && it.tbc);
   }
   function applyFilter() {
     document.querySelectorAll('#filter-btns [data-filter]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.filter === filter)));
@@ -1118,7 +1117,7 @@ td code, .foot code { font-family: var(--mono); font-size: .85em; }
     const used = new Set(items.filter((it) => it.status && it.kind !== 'actor').map((it) => it.status));
     const groups = new Set([...used].map((s) => STATUS_GROUPS[s]));
     if (groups.size) {
-      parts.push('<span class="lg-group"><span class="lg-head">Status</span>' + ['DONE', 'PLANNED', 'OPEN'].filter((s) => groups.has(STATUS_GROUPS[s])).map((s) =>
+      parts.push('<span class="lg-group"><span class="lg-head">Status</span>' + ['DONE', 'TODO'].filter((s) => groups.has(STATUS_GROUPS[s])).map((s) =>
         '<span class="lg-item" title="' + esc(STATUS_NAMES[s] + ': ' + STATUS_MEANINGS[s]) + '">' + lineSample(STATUS_GROUPS[s]) +
         '<b>' + esc(STATUS_NAMES[s]) + '</b><small>' + esc(STATUS_MEANINGS[s]) + '</small></span>').join('') + '</span>');
     }

@@ -82,9 +82,9 @@ The kit is also a small command, `arch-diagrams`. A project needs no copy of it:
 from the project's root, pinned to a tag. It needs Node.js 20 or later, and Chrome for exports.
 
 ```bash
-npx -y github:ihor-romanchuk/arch-diagram-kit#v0.3.3 serve --open    # viewer on http://localhost:4800
-npx -y github:ihor-romanchuk/arch-diagram-kit#v0.3.3 export          # SVGs in diagrams/_rendered/, fails on errors
-npx -y github:ihor-romanchuk/arch-diagram-kit#v0.3.3 build           # .diagrams-site/, the copy to publish
+npx -y github:ihor-romanchuk/arch-diagram-kit#v0.4.0 serve --open    # viewer on http://localhost:4800
+npx -y github:ihor-romanchuk/arch-diagram-kit#v0.4.0 export          # SVGs in diagrams/_rendered/, fails on errors
+npx -y github:ihor-romanchuk/arch-diagram-kit#v0.4.0 build           # .diagrams-site/, the copy to publish
 ```
 
 It reads `docs/architecture/diagrams/*.mmd`, `docs/architecture/PROJECT.md` and, if there is one,
@@ -109,9 +109,8 @@ somewhere else. Add `.diagrams-site/` to the project's
 - **Statuses by colour.** The viewer reads the status tags (see [Statuses](#statuses-in-the-diagrams)),
   removes them from the labels and shows each status by its colour and line. A key under the
   diagram gives the statuses that the diagram uses.
-- **Show.** The **Show** row highlights one status and dims the rest: *Done*, *Planned* or
-  *Open*. *Open* also shows each item to confirm (`TBC`), whatever its status, because it is not
-  decided yet. It works for links, messages, transitions and boxes, in every diagram type. A
+- **Show.** The **Show** row highlights one status and dims the rest: *Done* or *To do*. *To do*
+  also shows each item to confirm (`TBC`), whatever its status, because it is not decided yet. It works for links, messages, transitions and boxes, in every diagram type. A
   box stays clear when a link that the filter shows starts or ends on it. The row shows only the
   statuses that the diagram uses.
 - **A short head.** Above the diagram are the title, the ID, the status, the diagram list and the
@@ -144,36 +143,35 @@ One convention gives the status of an item in every diagram type. End the item's
 |---|---|
 | Flowchart link | `bc -.->\|"I-01 · sends paid orders<br/>webhook · DONE"\| mw` |
 | Link with no words | `w_kill -->\|"· TBC"\| m_refund` |
-| Sequence message | `mw->>titan: I-05 · Release with the tote ID · PLANNED · TBC` |
+| Sequence message | `mw->>titan: I-05 · Release with the tote ID · TODO · TBC` |
 | State transition | `af --> ca: Every line rejected · TBC` |
-| Box, or Mermaid note | `m_split1["Split point 1 · TBC"]`, `Note over mw: Held for the gate · OPEN` |
+| Box, or Mermaid note | `m_split1["Split point 1 · TBC"]`, `Note over mw: Held for the gate · TODO` |
 | Link to remove | `bc -.->\|"I-16 · BAPO webhook · RETIRING (replaced by I-01)"\| mom` |
 
-There are three statuses, and two marks for a link that goes away:
+There are two statuses, done and not done, and two marks for a link that goes away:
 
 | Word | "Show" button | Meaning | Line |
 |---|---|---|---|
 | `DONE` | Done | Built: live or in test | Solid blue |
-| `PLANNED` | Planned | Agreed or being built, not done yet | Dashed orange |
-| `OPEN` | Open | Not decided yet | Dotted amber |
-| `RETIRING` | Planned | To be removed: the removal is still to do | Dashed orange, label struck through |
+| `TODO` | To do | Not built yet: agreed, being built or not decided | Dashed orange |
+| `RETIRING` | To do | To be removed: the removal is still to do | Dashed orange, label struck through |
 | `RETIRED` | Done | Removed | Solid blue, label struck through |
-| `TBC` | To confirm | Not decided yet: give it a `[to confirm]` note | Yellow label or box |
+| `TBC` | To do | Not decided yet: give it a `[to confirm]` note | Yellow label or box |
 
 Rules:
 
 - The tag is the **last** part of the label, and the words are in capitals. `TBC` can follow a
-  status (`· PLANNED · TBC`) or stand alone (`· TBC`). After `RETIRING` or `RETIRED`, the label
+  status (`· TODO · TBC`) or stand alone (`· TBC`). After `RETIRING` or `RETIRED`, the label
   shows both marks: it is struck through, and it is yellow.
-- Words after the status stay in the label: `· PLANNED Q1` shows "Q1", and `· RETIRING (replaced by
+- Words after the status stay in the label: `· TODO Q1` shows "Q1", and `· RETIRING (replaced by
   I-04)` shows "(replaced by I-04)".
-- Boxes can also take their status from the house classes: `planned` is `PLANNED`, `tbc` is `TBC`.
+- Boxes can also take their status from the house classes: `todo` is `TODO`, `tbc` is `TBC`.
 - A link or message with no tag takes, in this order: the status of its `I-xx` in the Integrations
   registry (when the label has one `I-xx` only), then the header's `%% status-default: <STATUS>`.
   Use `status-default` when most items share one status, for example `DONE` on a diagram of
   built behaviour, and tag only the others.
-- The kit also reads older words: `LIVE` and `IN TEST` are `DONE`, `IN BUILD` is `PLANNED`,
-  `PROPOSED` is `OPEN`. Write the new words.
+- The kit also reads older words: `LIVE` and `IN TEST` are `DONE`; `PLANNED`, `OPEN`, `IN BUILD`
+  and `PROPOSED` are `TODO`, and the older class `planned` is `todo`. Write the new words.
 - The kit does not read a tag in the label of an `opt`, `alt` or `loop` block.
 - Do not add `linkStyle` lines or "(built)" / "(not built)" words for status. The tag does both.
 - On GitHub and in other plain Mermaid renderers, the tag shows as text. That is correct.
@@ -212,7 +210,7 @@ viewer and `export` change them as the theme says, so the diagrams stay the same
 | `light`, `dark` | Values for the viewer's CSS variables (`--bg`, `--surface`, `--fg`, `--muted`, `--line`, `--accent`, `--accent-ink`, `--sel` and others in `viewer/index.html`), for light and dark mode |
 | `recolor` | House colour → project colour, as `#RRGGBB`. It applies to every colour in the diagram text: the header's theme variables, `classDef` and `style` lines. `export` uses it too, so the SVGs in `_rendered/` have the project's colours. |
 
-Keep the meaning of each class when you change its colour: `planned` must still look different
+Keep the meaning of each class when you change its colour: `todo` must still look different
 from built, and `tbc` must still stand out. `recolor` also applies to the status colours and to the
 grey of Mermaid's notes, so map a house colour only to a colour that keeps its meaning.
 
@@ -263,8 +261,8 @@ Always link back to the `.mmd` file, so nobody edits the picture.
 ## Rendering and checking
 
 ```bash
-npx -y github:ihor-romanchuk/arch-diagram-kit#v0.3.3 export          # SVG, fails on any syntax error
-npx -y github:ihor-romanchuk/arch-diagram-kit#v0.3.3 export --png    # also PNG for slides
+npx -y github:ihor-romanchuk/arch-diagram-kit#v0.4.0 export          # SVG, fails on any syntax error
+npx -y github:ihor-romanchuk/arch-diagram-kit#v0.4.0 export --png    # also PNG for slides
 ```
 
 Run it before every commit, or in CI. `scripts/render.sh [folder] [--png]` in this repo does the same.

@@ -26,7 +26,7 @@ Every diagram follows one catalog, one house style and one source format, on eve
 | Type | ID | Audience | Use when the question is... | Mermaid |
 |---|---|---|---|---|
 | System context | CTX | Business | What is this system, who uses it, what does it depend on? | `flowchart TB` |
-| Integration map | INT | Business + tech | Which systems are connected, how, and what is live or planned? | `flowchart LR` |
+| Integration map | INT | Business + tech | Which systems are connected, how, and what is done and what is still to do? | `flowchart LR` |
 | Business process | PRC | Business | Who does what, in what order, and what happens when it fails? | `flowchart LR`, one subgraph per lane with `direction TB` |
 | Container | CON | Tech | What are the building blocks inside one system and their technologies? | `flowchart TB`, boundary subgraph |
 | Sequence | SEQ | Tech | In one scenario, who calls whom, in what order? | `sequenceDiagram` with `autonumber` |
@@ -36,7 +36,7 @@ Every diagram follows one catalog, one house style and one source format, on eve
 
 What each must show:
 - **CTX:** our system as ONE box; all user types; all external dependencies; verb-phrase labels. No internals, no protocols.
-- **INT:** each system once; one arrow per integration labelled `I-xx · verb · mechanism · STATUS` (DONE, PLANNED, OPEN, RETIRING, RETIRED); what replaces what.
+- **INT:** each system once; one arrow per integration labelled `I-xx · verb · mechanism · STATUS` (DONE, TODO, RETIRING, RETIRED); what replaces what.
 - **PRC:** one lane per party; start and end; labelled decisions; unhappy paths. No tech names unless needed for the decision.
 - **CON:** apps, services, stores, queues inside a named boundary; tech line `language · runtime`; externals outside; protocol on every arrow.
 - **SEQ:** max 8 participants, about 20 steps; `->>` sync, `-)` async, `-->>` response; show when state changes.
@@ -85,7 +85,7 @@ New diagrams start as **Draft**. Take the next free ID from the Diagram index.
 
 **Notes.** Put the reasons, sources and open points that a reader needs in `%% note` lines, not in the boxes: `%% note G1 m_rule,p_check: <text>`. The code is short and unique in the file. The targets are node IDs, sequence participant IDs or `I-xx`, separated by commas with no spaces, and are optional. Add `[to confirm]` before the colon for a point that is not decided, and say what is open and who decides it. A line that starts with `%%` and two or more spaces continues the note. The kit's viewer shows the notes in a rail, with the code in a circle on the first target, and links notes and items both ways. Keep box labels short and move the detail to notes. The text for the key of the circled codes (for example "codes from the client's process maps") goes in a `## Note codes` section of `PROJECT.md`, or in a `%% note-codes:` header line.
 
-**Statuses.** End the label of a link, sequence message, state transition, box or Mermaid note with ` · ` and one status word in capitals: `DONE` (built: live or in test), `PLANNED` (agreed or being built), `OPEN` (not decided), and `TBC` (to confirm) alone or after a status: `mw->>titan: I-05 · Release · PLANNED · TBC`, `af --> ca: Every line rejected · TBC`, `|"I-01 · sends orders · DONE"|`. A link that goes away gets `RETIRING` (filtered with Planned) or `RETIRED` (filtered with Done); its label is struck through, and its "replaced by" words stay: `· RETIRING (replaced by I-01)`. `TBC` can follow it too (`· RETIRING · TBC`): the label is then struck through and yellow. A link with no words gets `|"· TBC"|`. Words after the status word stay in the label (`PLANNED Q1`). The viewer and `export` remove the tag and show the status by colour, with a key and a "Show" filter (Done, Planned, Open; Open also shows each item to confirm). Never write "(built)", "(not built)" or "(to confirm)" in labels, and never use `linkStyle` for status. A link or message with no tag takes its integration's registry status, then `%% status-default:`. Boxes can also use the classes `planned` and `tbc`. Yellow means "to confirm" only: the kit makes Mermaid's own notes grey. Keep `%% notes:` short: the viewer shows its first sentence above the diagram and the rest under it.
+**Statuses.** End the label of a link, sequence message, state transition, box or Mermaid note with ` · ` and one status word in capitals: `DONE` (built: live or in test), `TODO` (not built yet: agreed, being built or not decided), and `TBC` (to confirm) alone or after a status: `mw->>titan: I-05 · Release · TODO · TBC`, `af --> ca: Every line rejected · TBC`, `|"I-01 · sends orders · DONE"|`. A link that goes away gets `RETIRING` (filtered with To do) or `RETIRED` (filtered with Done); its label is struck through, and its "replaced by" words stay: `· RETIRING (replaced by I-01)`. `TBC` can follow it too (`· RETIRING · TBC`): the label is then struck through and yellow. A link with no words gets `|"· TBC"|`. Words after the status word stay in the label (`TODO Q1`). The kit still reads the older words `PLANNED` and `OPEN` as `TODO`; write `TODO`. The viewer and `export` remove the tag and show the status by colour, with a key and a "Show" filter (Done, To do; To do also shows each item to confirm). Never write "(built)", "(not built)" or "(to confirm)" in labels, and never use `linkStyle` for status. A link or message with no tag takes its integration's registry status, then `%% status-default:`. Boxes can also use the classes `todo` and `tbc`. Yellow means "to confirm" only: the kit makes Mermaid's own notes grey. Keep `%% notes:` short: the viewer shows its first sentence above the diagram and the rest under it.
 
 ### Colour key (end of every flowchart)
 
@@ -95,11 +95,11 @@ New diagrams start as **Draft**. Take the next free ID from the Diagram index.
   classDef managed fill:#FDF0DC,stroke:#D98200,stroke-width:1.5px,color:#3D2600
   classDef external fill:#E8EDF1,stroke:#7A8A97,color:#1C2A35
   classDef store fill:#DDEFE6,stroke:#3C8D6B,color:#12352A
-  classDef planned fill:#FFFFFF,stroke:#C2410C,stroke-width:2px,stroke-dasharray:6 4,color:#7C2D12
+  classDef todo fill:#FFFFFF,stroke:#C2410C,stroke-width:2px,stroke-dasharray:6 4,color:#7C2D12
   classDef tbc fill:#FFF0A8,stroke:#C07A1A,color:#5C4A00
 ```
 
-- `person` people and roles; `internal` systems and code we own; `managed` cloud managed services (API Gateway, EventBridge, Cognito...); `external` other companies' or teams' systems; `store` databases, queues, buckets; `planned` boxes that do not exist yet; `tbc` boxes whose content is not confirmed (give each a `[to confirm]` note).
+- `person` people and roles; `internal` systems and code we own; `managed` cloud managed services (API Gateway, EventBridge, Cognito...); `external` other companies' or teams' systems; `store` databases, queues, buckets; `todo` boxes that do not exist yet (the older `planned` still works); `tbc` boxes whose content is not confirmed (give each a `[to confirm]` note).
 - The registry's Class column decides the class.
 - Link, message and transition statuses: the status tag at the end of the label (see Statuses), not `linkStyle`.
 - Process diagrams use their own step classes: white steps with blue border, amber decisions (`fill:#FFF4E5,stroke:#B45309`), dark-blue rounded start/end nodes.
@@ -142,7 +142,7 @@ The user is screen-sharing this chat with stakeholders.
 - With the diagram kit: start `serve` in the background if it is not running, and tell the user to share the viewer at `http://localhost:4800/#<id>`. For each change, only edit the `.mmd`: the viewer shows it on save, so do not render it in chat. Keep each turn to the edit and the one line. On "end session", also run `export` and `build`, and publish `.diagrams-site/` to the shared viewer link in `PROJECT.md` (same URL every time).
 - Load the diagram. Reply with the rendered diagram only and one line: "Live session on <ID>. Tell me the changes."
 - For each change request: apply it, show the updated diagram, and reply with **one line**: "Changed: <what>." No explanations, no checklists, no questions unless the request is ambiguous; then ask one short question with options.
-- Keep the layout stable between turns. Use only registry names; if someone names a new system, add it styled as `planned` and note it.
+- Keep the layout stable between turns. Use only registry names; if someone names a new system, add it styled as `todo` and note it.
 - Track every decision. On "end session": give the final `.mmd`, the decisions as rows for the `PROJECT.md` Decisions table (date, decision, diagram, agreed by: ask who agreed if unknown), registry changes, and the new status (Approved stays only if nothing meaningful changed; otherwise In review).
 
 ### Review ("review this diagram")

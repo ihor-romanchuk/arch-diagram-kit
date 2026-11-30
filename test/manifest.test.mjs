@@ -126,10 +126,12 @@ describe('statusGroup', () => {
     assert.equal(statusGroup('DONE'), 'done');
     assert.equal(statusGroup('IN TEST'), 'done');
     assert.equal(statusGroup('LIVE'), 'done');
-    assert.equal(statusGroup('IN BUILD'), 'planned');
-    assert.equal(statusGroup('OPEN'), 'open');
-    assert.equal(statusGroup('PROPOSED'), 'open');
-    assert.equal(statusGroup('RETIRING (replaced by I-01)'), 'planned');
+    assert.equal(statusGroup('TODO'), 'todo');
+    assert.equal(statusGroup('PLANNED'), 'todo');
+    assert.equal(statusGroup('IN BUILD'), 'todo');
+    assert.equal(statusGroup('OPEN'), 'todo');
+    assert.equal(statusGroup('PROPOSED'), 'todo');
+    assert.equal(statusGroup('RETIRING (replaced by I-01)'), 'todo');
     assert.equal(statusGroup('?'), 'other');
   });
 });
@@ -139,7 +141,7 @@ describe('parseProject', () => {
     const p = parseProject(PROJECT, {});
     assert.equal(p.name, 'Architecture project file');
     assert.equal(p.systems, null);
-    assert.deepEqual(p.integrations.rows.map((r) => [r.id, r.group]), [['I-01', 'done'], ['I-02', 'planned'], ['I-03', 'planned']]);
+    assert.deepEqual(p.integrations.rows.map((r) => [r.id, r.group]), [['I-01', 'done'], ['I-02', 'todo'], ['I-03', 'todo']]);
     assert.equal(p.integrations.statusColumn, 2);
   });
 });

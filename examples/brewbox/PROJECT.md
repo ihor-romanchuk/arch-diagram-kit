@@ -36,7 +36,7 @@ A fictional online coffee subscription shop on AWS, used to show how the kit wor
 | S-07 | Stripe | external | Stripe | SaaS | live | payments, PSP |
 | S-08 | SAP ERP | external | Finance IT | SAP, on-premises | live | ERP, finance |
 | S-09 | 3PL Warehouse | external | Logistics partner | SFTP | live | warehouse, WMS |
-| S-10 | HubSpot CRM | external | Marketing | SaaS | planned | CRM |
+| S-10 | HubSpot CRM | external | Marketing | SaaS | todo | CRM |
 | S-11 | Customer | person | | | | user |
 | S-12 | Support agent | person | Customer care | | | support, CS |
 
@@ -47,9 +47,9 @@ A fictional online coffee subscription shop on AWS, used to show how the kit wor
 | I-01 | BrewBox Platform | Stripe | Take card payments | REST | sync | live | |
 | I-02 | Stripe | BrewBox Platform | Payment results | Webhook into API Gateway | async | live | |
 | I-03 | BrewBox Platform | SAP ERP | Sales for invoicing | Nightly CSV, S3 + Transfer Family SFTP | async | live | |
-| I-04 | BrewBox Platform | SAP ERP | Sales for invoicing, real time | EventBridge events | async | planned Q1 | I-03 |
+| I-04 | BrewBox Platform | SAP ERP | Sales for invoicing, real time | EventBridge events | async | todo Q1 | I-03 |
 | I-05 | BrewBox Platform | 3PL Warehouse | Orders to ship | Transfer Family SFTP, every 15 min | async | live | |
-| I-06 | BrewBox Platform | HubSpot CRM | Customer and order events | EventBridge API destination | async | planned Q2 | |
+| I-06 | BrewBox Platform | HubSpot CRM | Customer and order events | EventBridge API destination | async | todo Q2 | |
 
 ## Glossary
 
