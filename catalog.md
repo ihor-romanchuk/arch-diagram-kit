@@ -5,7 +5,7 @@ Eight diagram types cover the whole delivery cycle. All are written in Mermaid. 
 | # | Type | ID prefix | Audience | Answers the question | Mermaid syntax | Example |
 |---|---|---|---|---|---|---|
 | 1 | System context | `CTX` | Business | What is this system, who uses it, what does it depend on? | `flowchart TB` | `examples/brewbox/diagrams/context--brewbox.mmd` |
-| 2 | Integration map | `INT` | Business + tech | Which systems are connected, how, and what is live or planned? | `flowchart LR` | `integration--brewbox.mmd` |
+| 2 | Integration map | `INT` | Business + tech | Which systems are connected, how, and what is done and what is still to do? | `flowchart LR` | `integration--brewbox.mmd` |
 | 3 | Business process | `PRC` | Business | Who does what, in what order, and what happens when it fails? | `flowchart LR` + subgraph swimlanes | `process--brewbox--renewal.mmd` |
 | 4 | Container | `CON` | Tech | What are the building blocks inside one system, and their technologies? | `flowchart TB` + boundary subgraph | `container--brewbox.mmd` |
 | 5 | Sequence | `SEQ` | Tech | In one scenario, who calls whom, in what order? | `sequenceDiagram` | `sequence--brewbox--checkout-3ds.mmd` |
@@ -26,7 +26,7 @@ How they fit together: **1 → 4** zooms into one system; **2** sits beside 1 an
 ## 2. Integration map (`INT`)
 
 - **Use when:** several systems already run in production and connections are being added, changed or retired. Usually the main diagram on integration projects.
-- **Must show:** each system once; each integration as an arrow with its `I-xx` ID, mechanism (REST, webhook, file over SFTP, events) and status tag (`DONE`, `PLANNED <when>`, `OPEN`, `RETIRING`; see house style, section 7); what replaces what.
+- **Must show:** each system once; each integration as an arrow with its `I-xx` ID, mechanism (REST, webhook, file over SFTP, events) and status tag (`DONE`, `TODO <when>`, `RETIRING`; see house style, section 7); what replaces what.
 - **Avoid:** internals of the systems. Keep one arrow per integration.
 
 ## 3. Business process (`PRC`)

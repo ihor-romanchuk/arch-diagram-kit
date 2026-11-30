@@ -85,7 +85,7 @@ Paste this block at the end of every flowchart. Use the same classes on every pr
   classDef managed fill:#FDF0DC,stroke:#D98200,stroke-width:1.5px,color:#3D2600
   classDef external fill:#E8EDF1,stroke:#7A8A97,color:#1C2A35
   classDef store fill:#DDEFE6,stroke:#3C8D6B,color:#12352A
-  classDef planned fill:#FFFFFF,stroke:#C2410C,stroke-width:2px,stroke-dasharray:6 4,color:#7C2D12
+  classDef todo fill:#FFFFFF,stroke:#C2410C,stroke-width:2px,stroke-dasharray:6 4,color:#7C2D12
   classDef tbc fill:#FFF0A8,stroke:#C07A1A,color:#5C4A00
 ```
 
@@ -96,7 +96,7 @@ Paste this block at the end of every flowchart. Use the same classes on every pr
 | `managed` | Cloud managed services (AWS, Azure, GCP) | API Gateway, EventBridge, Cognito |
 | `external` | Other companies' or other teams' systems | Stripe, SAP ERP, 3PL Warehouse |
 | `store` | Databases, queues, buckets, caches | Aurora PostgreSQL, SQS |
-| `planned` | Any box that does not exist yet | New CRM, planned service |
+| `todo` | Any box that does not exist yet. The older name `planned` still works | New CRM, a service not built yet |
 | `tbc` | A box whose content is not confirmed yet. Give it a `[to confirm]` note that says what is open. Yellow means this only. | A step that a vendor must confirm |
 
 A project can show these colours in its own brand without a change to the `.mmd` files: see
@@ -129,31 +129,30 @@ a key under the diagram. The viewer's **Show** filter uses the same words.
 | Word | Group in "Show" | Meaning |
 |---|---|---|
 | `DONE` | Done | Built: live or in test |
-| `PLANNED` | Planned | Agreed or being built, not done yet |
-| `OPEN` | Open | Not decided yet |
-| `RETIRING` | Planned | To be removed; the label is struck through |
+| `TODO` | To do | Not built yet: agreed, being built or not decided |
+| `RETIRING` | To do | To be removed; the label is struck through |
 | `RETIRED` | Done | Removed; the label is struck through |
-| `TBC` | To confirm | Not decided yet; give it a `[to confirm]` note |
+| `TBC` | To do | Not decided yet; give it a `[to confirm]` note |
 
 ```
   bc -.->|"I-01 · sends paid orders<br/>webhook · DONE"| mw
-  shop == "I-04 · EventBridge events · PLANNED Q1" ==> sap
+  shop == "I-04 · EventBridge events · TODO Q1" ==> sap
   bc -.->|"I-16 · BAPO webhook · RETIRING (replaced by I-01)"| mom
   w_kill -->|"· TBC"| m_refund
-  mw->>titan: I-05 · Release with the tote ID · PLANNED · TBC
+  mw->>titan: I-05 · Release with the tote ID · TODO · TBC
   af --> ca: Every line rejected · TBC
-  Note over mw: Held for the gate · OPEN
+  Note over mw: Held for the gate · TODO
 ```
 
 - The tag is the last part of the label. `TBC` can follow a status or stand alone. A
   `RETIRING · TBC` or `RETIRED · TBC` label is struck through and yellow.
-- Words after the status word stay in the label (`PLANNED Q1`, `RETIRING (replaced by I-04)`).
+- Words after the status word stay in the label (`TODO Q1`, `RETIRING (replaced by I-04)`).
 - A link with no words gets a label of the tag alone: `|"· TBC"|`.
-- A box can also use the classes `planned` and `tbc`.
+- A box can also use the classes `todo` and `tbc`.
 - A link or message with no tag takes its integration's status from the Integrations registry, then
   the header's `status-default`.
-- The older words still work (`LIVE` and `IN TEST` are `DONE`, `IN BUILD` is `PLANNED`, `PROPOSED`
-  is `OPEN`), but write the new ones.
+- The older words still work (`LIVE` and `IN TEST` are `DONE`; `PLANNED`, `OPEN`, `IN BUILD` and
+  `PROPOSED` are `TODO`; the class `planned` is `todo`), but write the new ones.
 - Do not write the status as words, such as "(built)" or "(not built)", and do not use `linkStyle`
   for it.
 
@@ -190,7 +189,7 @@ Run this before you share any diagram.
 2. It is the right type for the question in `notes` (see `catalog.md`).
 3. It stays at one abstraction level.
 4. Every name matches the Systems registry.
-5. Every box uses a colour-key class; planned items are styled as planned.
+5. Every box uses a colour-key class; items not built yet use `todo`.
 6. Every arrow has a label; tech diagrams include the protocol.
 7. It has no more than 20 boxes (or 8 participants for a sequence).
 8. Integration arrows carry their `I-xx` ID and a status tag; other statuses use the tags of section 7, not words.

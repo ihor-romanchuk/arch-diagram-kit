@@ -20,25 +20,27 @@ describe('markStatuses', () => {
   test('reads a tag at the end of a flowchart link, quoted or between pipes', () => {
     assert.equal(show(markStatuses('  bc -.->|"I-01 · sends paid orders<br/>webhook · DONE"| mw')),
       '  bc -.->|"I-01 · sends paid orders<br/>webhook[DONE]"| mw');
-    assert.equal(show(markStatuses('  a -->|I-02 · creates · PLANNED| b')), '  a -->|I-02 · creates[PLANNED]| b');
+    assert.equal(show(markStatuses('  a -->|I-02 · creates · TODO| b')), '  a -->|I-02 · creates[TODO]| b');
     assert.equal(show(markStatuses('  a -- "Kill · TBC" --> b')), '  a -- "Kill[TBC]" --> b');
-    assert.equal(show(markStatuses('  a -- Kill · OPEN --> b')), '  a -- Kill[OPEN] --> b');
+    assert.equal(show(markStatuses('  a -- Kill · TODO --> b')), '  a -- Kill[TODO] --> b');
   });
   test('reads a status with "to confirm", and keeps a qualifier in the label', () => {
-    assert.equal(show(markStatuses('  a->>b: I-05 · Release · PLANNED · TBC')), '  a->>b: I-05 · Release[PLANNED+TBC]');
+    assert.equal(show(markStatuses('  a->>b: I-05 · Release · TODO · TBC')), '  a->>b: I-05 · Release[TODO+TBC]');
     assert.equal(show(markStatuses('  a -->|"I-16 · webhook · RETIRING (replaced by I-01)"| b')),
       '  a -->|"I-16 · webhook · (replaced by I-01)[RETIRING]"| b');
     assert.equal(show(markStatuses('  a -->|"I-16 · webhook · RETIRED"| b')), '  a -->|"I-16 · webhook[RETIRED]"| b');
-    assert.equal(show(markStatuses('  a -->|"I-08 · REST · PLANNED Q1"| b')), '  a -->|"I-08 · REST · Q1[PLANNED]"| b');
+    assert.equal(show(markStatuses('  a -->|"I-08 · REST · TODO Q1"| b')), '  a -->|"I-08 · REST · Q1[TODO]"| b');
   });
   test('reads messages, transitions, notes and boxes', () => {
     assert.equal(show(markStatuses('  af --> ca: Every line rejected · TBC')), '  af --> ca: Every line rejected[TBC]');
-    assert.equal(show(markStatuses('  Note over mw: Held for the gate · OPEN')), '  Note over mw: Held for the gate[OPEN]');
+    assert.equal(show(markStatuses('  Note over mw: Held for the gate · TODO')), '  Note over mw: Held for the gate[TODO]');
     assert.equal(show(markStatuses('  m_split1["Split point 1 · TBC"]')), '  m_split1["Split point 1[TBC]"]');
   });
-  test('reads the older words as the three statuses', () => {
+  test('reads the older words as DONE or TODO', () => {
     assert.equal(show(markStatuses('  a->>b: x · IN TEST\n  a->>b: y · LIVE\n  a->>b: z · IN BUILD\n  a->>b: w · PROPOSED')),
-      '  a->>b: x[DONE]\n  a->>b: y[DONE]\n  a->>b: z[PLANNED]\n  a->>b: w[OPEN]');
+      '  a->>b: x[DONE]\n  a->>b: y[DONE]\n  a->>b: z[TODO]\n  a->>b: w[TODO]');
+    assert.equal(show(markStatuses('  a->>b: p · PLANNED\n  a->>b: o · OPEN · TBC\n  a -->|"I-08 · REST · PLANNED Q1"| b')),
+      '  a->>b: p[TODO]\n  a->>b: o[TODO+TBC]\n  a -->|"I-08 · REST · Q1[TODO]"| b');
   });
   test('a link with no words takes a label of the tag alone', () => {
     assert.equal(show(markStatuses('  w_kill -->|"· TBC"| m_refund')), '  w_kill -->|"[TBC]"| m_refund');
@@ -61,14 +63,17 @@ describe('markers', () => {
       const m = encodeMarker(status, tbc).match(MARKER_RE);
       assert.deepEqual(decodeMarker(m), { status, tbc });
     }
-    assert.match(encodeMarker('OPEN', true), /^[⁣​‌]+$/);
+    assert.match(encodeMarker('TODO', true), /^[⁣​‌]+$/);
   });
-  test('the status words and their groups: retiring is planned work, retired is done', () => {
+  test('the status words and their groups: retiring is work to do, retired is done', () => {
     assert.equal(statusGroup('DONE'), 'done');
-    assert.equal(statusGroup('IN BUILD'), 'planned');
-    assert.equal(statusGroup('PLANNED Q1'), 'planned');
-    assert.equal(statusGroup('PROPOSED'), 'open');
-    assert.equal(statusGroup('RETIRING (replaced by I-01)'), 'planned');
+    assert.equal(statusGroup('TODO'), 'todo');
+    assert.equal(statusGroup('TODO Q1'), 'todo');
+    assert.equal(statusGroup('IN BUILD'), 'todo');
+    assert.equal(statusGroup('PLANNED Q1'), 'todo');
+    assert.equal(statusGroup('OPEN'), 'todo');
+    assert.equal(statusGroup('PROPOSED'), 'todo');
+    assert.equal(statusGroup('RETIRING (replaced by I-01)'), 'todo');
     assert.equal(statusGroup('RETIRED'), 'done');
     assert.equal(statusGroup('Approved'), 'other');
     assert.equal(statusWord('RETIRING (replaced by I-01)'), 'RETIRING');
@@ -81,28 +86,28 @@ describe('styleExportSvg', () => {
   const m = (s, t) => encodeMarker(s, t);
   test('colours a link and its label by the marker in the label', () => {
     const svg = `<svg id="my-svg" viewBox="0 0 10 10"><g class="edgePaths"><path d="M0" id="my-svg-L_a_b_0" data-et="edge" data-id="L_a_b_0"/></g>` +
-      `<g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="L_a_b_0"><foreignObject><div><p>I-01 · x${m('PLANNED', true)}</p></div></foreignObject></g></g></g></svg>`;
+      `<g class="edgeLabels"><g class="edgeLabel"><g class="label" data-id="L_a_b_0"><foreignObject><div><p>I-01 · x${m('TODO', true)}</p></div></foreignObject></g></g></g></svg>`;
     const out = styleExportSvg(svg);
-    assert.match(out, /<path data-st="planned" data-tbc="1" d="M0"/);
-    assert.match(out, /<g data-st="planned" data-tbc="1" class="label" data-id="L_a_b_0"/);
+    assert.match(out, /<path data-st="todo" data-tbc="1" d="M0"/);
+    assert.match(out, /<g data-st="todo" data-tbc="1" class="label" data-id="L_a_b_0"/);
     assert.doesNotMatch(out, /⁣/);
     assert.match(out, /<style>#my-svg path\[data-st="done"\]/);
   });
   test('colours a message on two lines, and gives untagged messages the default', () => {
-    const svg = `<svg id="s"><text class="messageText">I-05 · one</text><text class="messageText">two${m('OPEN', false)}</text>` +
+    const svg = `<svg id="s"><text class="messageText">I-05 · one</text><text class="messageText">two${m('TODO', false)}</text>` +
       `<line class="messageLine0" data-et="message" data-id="i1"/><text class="messageText">reply</text>` +
       `<line class="messageLine1" data-et="message" data-id="i2"/></svg>`;
     const out = styleExportSvg(svg, { statusDefault: 'DONE' });
-    assert.equal((out.match(/<text data-st="open"/g) || []).length, 2);
-    assert.match(out, /<line data-st="open" class="messageLine0"/);
+    assert.equal((out.match(/<text data-st="todo"/g) || []).length, 2);
+    assert.match(out, /<line data-st="todo" class="messageLine0"/);
     assert.match(out, /<line data-st="done" class="messageLine1"/);
   });
   test('colours a box and a sequence note', () => {
     const svg = `<svg id="s"><g class="node default" id="s-flowchart-a-0"><rect/><p>Box${m(null, true)}</p></g>` +
-      `<g data-et="note"><rect x="0" class="note"/><text class="noteText">Held${m('OPEN', false)}</text></g></svg>`;
+      `<g data-et="note"><rect x="0" class="note"/><text class="noteText">Held${m('TODO', false)}</text></g></svg>`;
     const out = styleExportSvg(svg);
     assert.match(out, /<g data-tbc="1" class="node default"/);
-    assert.match(out, /<rect data-st="open" x="0" class="note"/);
+    assert.match(out, /<rect data-st="todo" x="0" class="note"/);
   });
   test('a struck message "to confirm" (RETIRING · TBC) gets its yellow halo from a copy under the text', () => {
     // SVG draws a line-through with the stroke of its text. With the halo on the text itself, the
